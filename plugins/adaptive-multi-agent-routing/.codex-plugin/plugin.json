@@ -1,0 +1,27 @@
+{
+  "name": "adaptive-multi-agent-routing",
+  "version": "0.1.0",
+  "description": "Route long, parallelizable Codex tasks to suitable subagents while preserving main-model ownership and verification.",
+  "author": {
+    "name": "XU-99",
+    "url": "https://github.com/XU-99"
+  },
+  "homepage": "https://github.com/XU-99/self-agent-plugins",
+  "repository": "https://github.com/XU-99/self-agent-plugins",
+  "license": "MIT",
+  "keywords": ["codex", "multi-agent", "routing", "subagents"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Adaptive Multi Agent Routing",
+    "shortDescription": "Route complex Codex tasks across suitable subagents.",
+    "longDescription": "Classify each task before execution, delegate only independent and verifiable work, select available subagent models by role, and keep architecture, risk decisions, integration, and final validation with the main model.",
+    "developerName": "XU-99",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/XU-99/self-agent-plugins",
+    "defaultPrompt": [
+      "Analyze this long request, decide whether subagents will provide a clear benefit, and route only independent work.",
+      "Use adaptive multi-agent routing for this task and keep final integration and validation with the main model."
+    ]
+  }
+}

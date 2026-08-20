@@ -1,0 +1,20 @@
+{
+  "name": "personal",
+  "interface": {
+    "displayName": "XU-99 Personal Plugins"
+  },
+  "plugins": [
+    {
+      "name": "adaptive-multi-agent-routing",
+      "source": {
+        "source": "local",
+        "path": "./plugins/adaptive-multi-agent-routing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
