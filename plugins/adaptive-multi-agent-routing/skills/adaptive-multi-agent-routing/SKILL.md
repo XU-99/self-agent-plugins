@@ -1,107 +1,107 @@
 ---
 name: adaptive-multi-agent-routing
-description: 在每个新任务开始时先由当前主模型理解用户目标、约束、风险和验收标准，再判断任务是否足够长且可拆分，必要时把独立、繁琐、重复或需要快速反馈的工作路由给合适的子代理，并由主模型整合和验证。用于新聊天、长需求、多步骤或多文件工作、可并行调查或实现，以及用户要求提升效率或使用子代理时；简单单步任务只做分类，不启动子代理。
+description: At the start of each new task, have the current main model understand the user's goal, constraints, risks, and acceptance criteria before deciding whether the task is long and decomposable. When useful, route independent, tedious, repetitive, or latency-sensitive work to suitable subagents while keeping integration and validation with the main model. Use for new chats, long requests, multi-step or multi-file work, parallel investigations or implementation, and explicit requests to improve efficiency or use subagents; classify simple one-step tasks without spawning subagents.
 ---
 
-# 自适应多代理路由
+# Adaptive Multi-Agent Routing
 
-## 核心原则
+## Core principles
 
-先理解，再拆分。始终让当前用户选择的主模型先建立完整任务模型；不要把原始长需求直接转交给子代理。
+Understand first, then delegate. Always let the main model selected for the current task build a complete task model before assigning work. Do not forward an unprocessed long request directly to a subagent.
 
-让主模型负责意图理解、架构决策、风险控制、冲突处理、最终集成和验收。把子代理当作有明确边界的并行执行者，而不是主任务的所有者。
+Keep intent interpretation, architecture decisions, risk control, conflict resolution, final integration, and acceptance with the main model. Treat subagents as bounded parallel executors, not owners of the overall task.
 
-优先使用当前会话实际暴露的模型和推理档位。检查 `spawn_agent` 的工具定义或可用覆盖项；不要仅凭记忆、产品页面或模型别名假设某个模型可用于子代理。
+Use only models and reasoning levels actually exposed in the current session. Inspect the `spawn_agent` definition or its available overrides; do not assume a model is available based only on memory, product pages, or aliases.
 
-## 第一步：理解并分类
+## Step 1: Understand and classify
 
-在采取任务动作或启动子代理前，用当前主模型提取：
+Before taking task actions or spawning a subagent, use the current main model to identify:
 
-1. 用户真正要得到的结果和交付物。
-2. 必须保留的约束、名称、路径、范围、权限和禁止项。
-3. 需要用户决策的歧义，以及可以安全采用的合理假设。
-4. 风险、依赖、验证方法和完成标准。
-5. 工作流之间的依赖关系，以及哪些部分能够独立完成。
+1. The user's actual outcome and expected deliverables.
+2. Constraints, names, paths, scope, permissions, and prohibited actions that must be preserved.
+3. Ambiguities that require a user decision and assumptions that are safe to make.
+4. Risks, dependencies, validation methods, and completion criteria.
+5. Dependencies between workstreams and which parts can be completed independently.
 
-不要按字数机械判断“长需求”。满足下列任一情况时，再认真考虑拆分：
+Do not classify a request as long by word count alone. Seriously consider delegation when at least one of these conditions applies:
 
-- 存在至少两个互不依赖、可分别验证的工作流。
-- 需要跨多个模块、文件、数据源或交付物调查、实现和测试。
-- 同一种有边界的操作要在许多目标上重复执行。
-- 一个子任务可以在主模型继续做关键路径工作时独立推进。
-- 并行收益明显大于派发、沟通、合并和复核的成本。
+- There are at least two independent, separately verifiable workstreams.
+- Investigation, implementation, or testing spans several modules, files, data sources, or deliverables.
+- The same bounded operation must be repeated across many targets.
+- A subtask can progress independently while the main model continues critical-path work.
+- The parallelism benefit clearly exceeds dispatch, communication, merge, and review costs.
 
-对于单步修改、串行关键路径、短答案、紧密耦合的同文件编辑或派发成本高于执行成本的任务，由主模型直接完成。
+Keep single-step changes, serial critical paths, short answers, tightly coupled edits to the same file, and tasks whose dispatch cost exceeds their execution cost with the main model.
 
-## 第二步：保留主模型职责
+## Step 2: Preserve main-model ownership
 
-使用当前主模型作为总负责人。当前配置为 GPT-5.6 Sol `xhigh` 时，保持该选择；未来用户选择更新的旗舰模型时，使用新的当前模型，不在 Skill 中锁死版本。
+Keep the current main model in charge. If the user selected GPT-5.6 Sol with `xhigh`, preserve that choice. If the user later selects a newer flagship model, use that current model rather than hard-coding a version in this skill.
 
-不要为了路由而擅自降低或替换主模型。主模型必须亲自完成：
+Do not downgrade or replace the main model merely to enable routing. The main model must personally own:
 
-- 需求解释、任务边界和验收标准。
-- 架构、安全、破坏性操作和跨模块取舍。
-- 子任务划分、依赖排序和文件所有权分配。
-- 子代理结果审阅、冲突消解、集成、测试和最终答复。
+- Requirement interpretation, task boundaries, and acceptance criteria.
+- Architecture, safety, destructive actions, and cross-module tradeoffs.
+- Subtask decomposition, dependency ordering, and file ownership.
+- Review of subagent results, conflict resolution, integration, testing, and the final response.
 
-## 第三步：按角色选择子代理
+## Step 3: Select subagents by role
 
-先检查当前 `spawn_agent` 接受的模型覆盖。只有工具明确提供某个标识时才传 `model`；否则选择可用的最接近角色，或省略覆盖并继续本地完成。
+First inspect the model overrides accepted by the current `spawn_agent` tool. Pass `model` only when the tool explicitly exposes that identifier. Otherwise select the closest available role or omit the override and keep the work local.
 
-| 角色 | 适合的工作 | 推理强度 |
+| Role | Suitable work | Reasoning effort |
 | --- | --- | --- |
-| GPT-5.6 Terra 或后续同类平衡模型 | 默认子代理；有边界但不简单的代码调查、重复实现、测试编写、文档核对、独立模块处理 | 默认 `max`；延迟更重要且任务容易验证时用 `xhigh` |
-| GPT-5.6 Luna 或后续同类高吞吐模型 | 大批量、机械、容易核验的清单、扫描、分类、格式整理、重复改动 | 可用时用 `max`，不支持则用其最高或次高档 |
-| Codex Spark 模式或工具实际提供的 Spark 模型 | 小而明确、低风险、需要快速反馈的补丁，尤其是局部 UI 迭代、lint 或小测试修正 | 使用其最高或次高支持档，优先不超过 `max`；速度优先时选 `xhigh` |
-| GPT-5.6 Sol 或后续旗舰子代理 | 只有在确实需要第二个高能力独立判断、复杂审查或高风险交叉验证时使用 | `max` 或 `xhigh`；永远不要使用 Sol `ultra` |
+| GPT-5.6 Terra or a later balanced equivalent | Default subagent for bounded but non-trivial code investigation, repetitive implementation, test writing, documentation checks, or independent module work | Use `max` by default; use `xhigh` when latency matters and the result is easy to verify |
+| GPT-5.6 Luna or a later high-throughput equivalent | High-volume, mechanical, easily checked inventories, scans, classification, formatting, or repeated edits | Use `max` when supported; otherwise use the model's highest or second-highest supported level |
+| Codex Spark mode or a Spark model actually exposed by the tool | Small, explicit, low-risk patches that need fast feedback, especially local UI iterations, lint fixes, or small test corrections | Use the highest or second-highest supported level, preferably no higher than `max`; choose `xhigh` when speed is the priority |
+| GPT-5.6 Sol or a later flagship subagent | Only when a second high-capability judgment, complex review, or high-risk cross-check is genuinely needed | Use `max` or `xhigh`; never use Sol `ultra` |
 
-把用户所说的 “luna-max” 解释为“Luna 模型配 `max` 推理强度”，而不是模型标识。不要把 `gpt-5.3-codex-spark` 当作必然可传给 `spawn_agent` 的固定 slug；先验证工具是否接受 Spark。当前没有 Luna 或 Spark 覆盖时，使用 Terra `max`/`xhigh`，或由主模型直接完成。
+Interpret `luna-max` as a Luna model with `max` reasoning effort, not as a model identifier. Do not assume `gpt-5.3-codex-spark` is a fixed slug accepted by `spawn_agent`; first verify that the tool exposes a Spark option. When Luna or Spark is unavailable, use Terra with `max` or `xhigh`, inherit the main model, or keep the work with the main model.
 
-不要把“最高推理强度”当作质量保证。遵循用户偏好，将子代理保持在最高或次高支持档，但仍要根据任务可验证性选择 `max` 或 `xhigh`，并由主模型复核。
+Do not treat maximum reasoning effort as a quality guarantee. Follow the preference for the highest or second-highest supported level, but choose between `max` and `xhigh` based on verifiability and latency, then have the main model review the result.
 
-## 第四步：只拆可独立交付的工作
+## Step 4: Delegate only independently deliverable work
 
-仅当子任务同时满足以下条件时启动子代理：
+Spawn a subagent only when the subtask satisfies all of these conditions:
 
-- 目标、输入、范围、禁止项和输出格式能够清楚写出。
-- 子代理无需替用户做关键产品或安全决策。
-- 子代理不与其他代理同时编辑相同文件或共享可变状态。
-- 结果可以通过文件、差异、命令输出、测试或明确证据复核。
-- 主模型能够在等待期间继续推进有价值的工作。
+- Its goal, inputs, scope, prohibited actions, and output format can be stated clearly.
+- It does not require the subagent to make a critical product or safety decision for the user.
+- It will not edit the same files or shared mutable state concurrently with another agent.
+- Its result can be checked through files, diffs, command output, tests, or explicit evidence.
+- The main model can continue useful work while it runs.
 
-优先按模块、文件所有权、数据源或独立证据流拆分，不要按“分析、实现、测试”这种强串行阶段盲目并行。
+Prefer decomposition by module, file ownership, data source, or independent evidence stream. Do not blindly parallelize strongly serial phases such as analysis, implementation, and testing.
 
-保留一个并发槽给主模型。启动数量取“独立工作流数量”和“可用子代理槽位”中的较小值；不要为了占满槽位制造重复工作。
+Reserve one concurrency slot for the main model. Spawn no more agents than the smaller of the number of independent workstreams and the available subagent slots. Do not create duplicate work just to fill capacity.
 
-## 第五步：写好派发提示
+## Step 5: Write precise dispatch prompts
 
-覆盖子代理模型时，优先使用最小必要上下文的 fork，并在派发提示中写清：
+When overriding the subagent model, prefer a fork with only the minimum necessary context. Include:
 
-- 单一、具体的目标。
-- 可读写的文件、模块、数据源或系统边界。
-- 已知约束、不得触碰的范围和是否允许修改。
-- 期望交付物和证据，例如差异、发现、测试结果或建议。
-- 验证命令和完成条件。
-- 与其他代理的文件所有权边界。
+- One specific objective.
+- The files, modules, data sources, or system boundary it may read or write.
+- Known constraints, prohibited areas, and whether modification is allowed.
+- The expected deliverable and evidence, such as a diff, findings, test output, or recommendation.
+- Validation commands and completion criteria.
+- File-ownership boundaries relative to other agents.
 
-在工具要求覆盖模型时使用 `fork_turns: "none"` 或最小必要的有限历史，并提供自包含上下文。不要把主模型的预期答案、尚未验证的结论或隐含诊断泄漏给用于独立验证的子代理。
+When the tool requires it for model overrides, use `fork_turns: "none"` or the smallest useful finite history and provide a self-contained prompt. Do not leak the main model's expected answer, unverified conclusions, or implicit diagnosis to a subagent used for independent validation.
 
-## 第六步：并行推进并统一验收
+## Step 6: Progress in parallel and validate centrally
 
-启动子代理后，主模型继续完成关键路径工作、整合准备或独立验证。及时吸收已完成结果，但不要在子代理运行时重复其工作。
+After spawning subagents, continue critical-path work, integration preparation, or independent verification with the main model. Incorporate completed results promptly without duplicating work that is still in progress.
 
-把所有子代理输出视为待验证输入：
+Treat every subagent output as input that still requires verification:
 
-1. 检查实际文件、差异和证据，不只阅读总结。
-2. 解决代理之间或代理与仓库事实之间的矛盾。
-3. 运行与风险相称的集成测试、静态检查或人工核验。
-4. 确认用户的每个约束和验收标准都已覆盖。
-5. 由主模型提交一个连贯的最终结果，并如实说明验证边界。
+1. Inspect actual files, diffs, and evidence instead of relying only on summaries.
+2. Resolve conflicts between agents or between agent claims and repository facts.
+3. Run integration tests, static checks, or manual verification proportional to risk.
+4. Confirm that every user constraint and acceptance criterion is covered.
+5. Have the main model deliver one coherent final result and state validation limits honestly.
 
-## 约束与降级
+## Constraints and fallback behavior
 
-- 用户明确禁止子代理、要求特定模型或限制并发时，服从当前请求。
-- 当前模式、策略或工具不允许主动创建子代理时，不绕过限制；由主模型继续完成。
-- 子代理不可用、模型覆盖被拒绝或并行收益消失时，立即降级为 Terra、继承主模型或本地执行，不反复重试不存在的模型标识。
-- 不把外部发布、删除、生产变更、权限扩大或其他需要新授权的动作交给子代理来规避确认。
-- 用户在执行中补充或替换需求时，由主模型重新理解并调整分工。
+- Follow the current request when the user prohibits subagents, requires a specific model, or limits concurrency.
+- If the current mode, policy, or tool does not allow proactive subagent creation, do not bypass it; continue with the main model.
+- If subagents are unavailable, a model override is rejected, or the parallelism benefit disappears, immediately fall back to Terra, inherited-model execution, or main-model execution. Do not repeatedly retry nonexistent model identifiers.
+- Do not delegate external publishing, deletion, production changes, privilege expansion, or other actions requiring new authorization to avoid confirmation requirements.
+- If the user adds or replaces requirements during execution, have the main model re-evaluate the task and adjust the routing.

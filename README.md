@@ -28,8 +28,11 @@ Start a new Codex task after installation so the plugin is loaded.
 
 ## Test the local checkout
 
+Set `LOCAL_MARKETPLACE_ROOT` to the absolute path of your local clone, then register that directory:
+
 ```bash
-codex plugin marketplace add /home/lucas-chen/self-agent-plugins
+LOCAL_MARKETPLACE_ROOT="/absolute/path/to/self-agent-plugins"
+codex plugin marketplace add "$LOCAL_MARKETPLACE_ROOT"
 codex plugin add adaptive-multi-agent-routing@personal
 ```
 
@@ -37,10 +40,10 @@ The repository marketplace is defined in `.agents/plugins/marketplace.json`. The
 
 ## Make routing run at every task start
 
-A skill is reusable workflow logic; installation alone does not mechanically force every unrelated task to invoke it. To make routing a durable personal default, keep the following rule in the host-level `~/.codex/AGENTS.md`:
+A skill is reusable workflow logic; installation alone does not mechanically force every unrelated task to invoke it. To make routing a durable personal default, add the following rule to the host-level `~/.codex/AGENTS.md`:
 
 ```md
-- 每个新任务开始时，先使用 `$adaptive-multi-agent-routing`，让当前主模型完整理解目标、约束、风险和验收标准，再决定是否拆分。
+- At the start of every new task, first use `$adaptive-multi-agent-routing` so the current main model fully understands the goal, constraints, risks, and acceptance criteria before deciding whether to delegate.
 ```
 
-This host already has that global rule. Do not duplicate the same rule in project-level files unless the project intentionally needs a stricter override.
+Do not duplicate the same rule in project-level files unless the project intentionally needs a stricter override.
