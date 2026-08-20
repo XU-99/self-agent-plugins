@@ -28,11 +28,10 @@ Start a new Codex task after installation so the plugin is loaded.
 
 ## Test the local checkout
 
-Set `LOCAL_MARKETPLACE_ROOT` to the absolute path of your local clone, then register that directory:
+Set `LOCAL_MARKETPLACE_PATH` to the directory containing your local clone, then register the repository:
 
 ```bash
-LOCAL_MARKETPLACE_ROOT="/absolute/path/to/self-agent-plugins"
-codex plugin marketplace add "$LOCAL_MARKETPLACE_ROOT"
+codex plugin marketplace add "$LOCAL_MARKETPLACE_PATH/self-agent-plugins"
 codex plugin add adaptive-multi-agent-routing@personal
 ```
 
