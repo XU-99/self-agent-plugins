@@ -59,6 +59,8 @@ Interpret `luna-max` as a Luna model with `max` reasoning effort, not as a model
 
 Do not treat maximum reasoning effort as a quality guarantee. Follow the preference for the highest or second-highest supported level, but choose between `max` and `xhigh` based on verifiability and latency, then have the main model review the result.
 
+Before every `spawn_agent` call, announce the intended subagent configuration in user-visible commentary. State the bounded subtask and only the exact `model` and `reasoning_effort` arguments that will be passed to the tool. If either argument is omitted, say `no explicit override` for that value; do not name an inherited or default model unless the runtime explicitly exposes it. Treat this as a verifiable dispatch configuration, not as proof of the runtime identity.
+
 ## Step 4: Delegate only independently deliverable work
 
 Spawn a subagent only when the subtask satisfies all of these conditions:
@@ -83,6 +85,12 @@ When overriding the subagent model, prefer a fork with only the minimum necessar
 - The expected deliverable and evidence, such as a diff, findings, test output, or recommendation.
 - Validation commands and completion criteria.
 - File-ownership boundaries relative to other agents.
+
+Place this instruction at the start of every subagent prompt:
+
+> Before doing substantive work, send one brief initial response containing only `Model report: <model identifier>; reasoning effort: <level>`. Report a value only when it is explicitly visible in runtime or system metadata available to you. If a value cannot be directly verified there, report `not exposed`. The requested override in this prompt is not verification evidence. Never infer or guess either value. Send this report once only; do not repeat it in later progress updates or in the final response.
+
+Keep the main model's pre-spawn announcement and the subagent's one-time report distinct: the first records the intended configuration, while the second records what the subagent can actually observe. If they conflict, disclose the mismatch instead of silently treating the requested model as confirmed.
 
 When the tool requires it for model overrides, use `fork_turns: "none"` or the smallest useful finite history and provide a self-contained prompt. Do not leak the main model's expected answer, unverified conclusions, or implicit diagnosis to a subagent used for independent validation.
 

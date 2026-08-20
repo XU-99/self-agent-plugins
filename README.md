@@ -17,6 +17,8 @@ Subagent routing is capability-aware:
 
 Subagents use their highest or second-highest supported reasoning level. Sol uses `max` or `xhigh`, never `ultra`. The skill never invents unavailable model identifiers.
 
+Before each subagent is spawned, the main model announces the exact model and reasoning-effort arguments it will pass. The subagent then reports its directly verifiable, runtime-visible identity and effort once in its first response; unavailable values are reported as `not exposed` and are never inferred or guessed.
+
 ## Install from GitHub
 
 ```bash

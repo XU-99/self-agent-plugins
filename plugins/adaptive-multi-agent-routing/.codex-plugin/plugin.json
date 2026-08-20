@@ -1,6 +1,6 @@
 {
   "name": "adaptive-multi-agent-routing",
-  "version": "0.1.0+codex.20260820095052",
+  "version": "0.1.0+codex.20260820103454",
   "description": "Route long, parallelizable Codex tasks to suitable subagents while preserving main-model ownership and verification.",
   "author": {
     "name": "XU-99",
@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "Adaptive Multi Agent Routing",
     "shortDescription": "Route complex Codex tasks across suitable subagents.",
-    "longDescription": "Classify each task before execution, delegate only independent and verifiable work, select available subagent models by role, and keep architecture, risk decisions, integration, and final validation with the main model.",
+    "longDescription": "Classify each task before execution, delegate only independent and verifiable work, announce exact subagent configuration, require a one-time non-guessed runtime identity report, and keep integration and final validation with the main model.",
     "developerName": "XU-99",
     "category": "Productivity",
     "capabilities": [
