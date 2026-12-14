@@ -10,6 +10,8 @@
 | **Qt** | **6.12.X LTS** | 原生 C++ 界面和 Python 界面共用此版本系列。打包与验收时核对实际加载的 Qt 库和插件。 |
 | **Python** | **3.12.X** | 开发和测试使用同一系列的 CPython，升级补丁后重跑相关测试。 |
 | PyQt6 | 6.12.X | Python 界面使用 PyQt6，主次版本与 Qt 保持一致。使用 `PyQt6-Qt6` 运行库时也固定为 6.12.X，补丁版本分别锁定。 |
+| Fast DDS | 3.1.X | 启用 DDS 的独立构建使用此系列，配套 Fast CDR 2.2.X。 |
+| Fast DDS（ROS 2 Jazzy） | 2.14.X | 与 ROS 2 Jazzy 桥接模块在同一进程运行时，统一使用 ROS 提供的 `fastrtps` 和 Fast CDR。 |
 
 已有工程按当前目标的构建声明交付。需要新特性而现有标准不支持时，提出受影响目标、依赖、调用方与迁移验证。零散修复期间避免捎带全库升级。
 
@@ -34,7 +36,7 @@
 ## 只在使用对应模块时固定
 
 - 状态机与规划使用 Boost.SML 1.1.X、Ruckig 0.17.X。EtherCAT 依项目依赖清单沿用 SOEM 1.4.X。
-- ARM64 工具链沿用 Fast DDS 3.1.X 与 Fast CDR 2.2.X。主机 ROS 2 Jazzy 前缀另有 Fast RTPS 2.14.X 与 Fast CDR 2.2.X。不同目标的 Fast CDR 补丁版本可能不同，按目标选整套头文件、生成代码与库，核对实际链接结果。
+- 复现基准环境时，独立构建锁定 Fast DDS 3.1.0 和 Fast CDR 2.2.6，ROS 2 Jazzy 桥接构建锁定 Fast DDS 2.14.6 和 Fast CDR 2.2.7。检查头文件、生成代码和实际链接库，同一进程禁止混用两套 SDK。
 - Python 数值计算沿用 NumPy 2.5.X、SciPy 1.18.X、pint 0.25.X。标定涉及的专用 SDK 按工程依赖清单保留。
 
 ## 变更版本时
