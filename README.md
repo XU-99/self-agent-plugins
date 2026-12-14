@@ -1,50 +1,34 @@
-# Self Agent Plugins
+# Personal plugins
 
-Personal Codex plugins maintained by XU-99.
+## On-demand task routing
 
-## Included plugin
+Use parallel work for independent tasks that can be checked separately. A direct request to split work also activates the decision. Short questions, isolated fixes, and dependent steps stay with the lead. A request to work alone takes priority.
 
-### Adaptive Multi-Agent Routing
+| Request | Expected behavior |
+| --- | --- |
+| Give me the update command | Answer directly |
+| Change one label and check the result | Edit and check in order |
+| Review a long migration that depends on an undecided interface | Resolve the interface first |
+| Check two unrelated modules and compare the findings | Split the checks if the benefit justifies the overhead |
+| Work through both modules yourself | Keep the work with one owner |
 
-The bundled skill asks the current main model to understand the complete task first, then delegates only independent and verifiable work when parallel execution has a clear benefit. The main model remains responsible for architecture, risk decisions, integration, testing, and the final answer.
+The lead owns scope, authorization, integration, and verification. Each parallel workstream needs a bounded result, evidence, and a distinct write area. Availability and workload determine the split.
 
-Subagent routing is capability-aware:
+## Installation
 
-- Terra is the default for bounded but non-trivial investigation, implementation, testing, and documentation.
-- Luna is preferred for high-volume, mechanical, easily verified work when the current host exposes it.
-- Spark is preferred for small, explicit, low-risk changes when the current host exposes it.
-- A Sol subagent is reserved for difficult independent judgment or high-risk cross-checking.
+In the plugin manager, register `XU-99/self-agent-plugins` from GitHub at `main`, then install `adaptive-multi-agent-routing@personal`. For a local checkout, register the repository root as a local marketplace instead.
 
-Subagents use their highest or second-highest supported reasoning level. Sol uses `max` or `xhigh`, never `ultra`. The skill never invents unavailable model identifiers.
+For a terminal installation, use these subcommands with the installed client:
 
-Before each subagent is spawned, the main model announces the exact model and reasoning-effort arguments it will pass. The subagent then reports its directly verifiable, runtime-visible identity and effort once in its first response; unavailable values are reported as `not exposed` and are never inferred or guessed.
-
-## Install from GitHub
-
-```bash
-codex plugin marketplace add XU-99/self-agent-plugins --ref main
-codex plugin add adaptive-multi-agent-routing@personal
+```text
+plugin marketplace add XU-99/self-agent-plugins --ref main
+plugin add adaptive-multi-agent-routing@personal
 ```
 
-Start a new Codex task after installation so the plugin is loaded.
+To refresh an existing installation, use `plugin marketplace upgrade personal`, then `plugin add adaptive-multi-agent-routing@personal`. Check the installed version in a new session.
 
-## Test the local checkout
+## Optional guidance
 
-Set `LOCAL_MARKETPLACE_PATH` to the directory containing your local clone, then register the repository:
+The skill description supports automatic selection. Remove any unconditional startup instructions in personal or project guidance. For an explicit policy, keep this instruction in one place:
 
-```bash
-codex plugin marketplace add "$LOCAL_MARKETPLACE_PATH/self-agent-plugins"
-codex plugin add adaptive-multi-agent-routing@personal
-```
-
-The repository marketplace is defined in `.agents/plugins/marketplace.json`. The plugin itself is under `plugins/adaptive-multi-agent-routing`.
-
-## Make routing run at every task start
-
-A skill is reusable workflow logic; installation alone does not mechanically force every unrelated task to invoke it. To make routing a durable personal default, add the following rule to the host-level `~/.codex/AGENTS.md`:
-
-```md
-- At the start of every new task, first use `$adaptive-multi-agent-routing` so the current main model fully understands the goal, constraints, risks, and acceptance criteria before deciding whether to delegate.
-```
-
-Do not duplicate the same rule in project-level files unless the project intentionally needs a stricter override.
+> Use `$adaptive-multi-agent-routing` only when I ask to split work, or when at least two independently verifiable workstreams can proceed in parallel with clear benefit. Handle direct questions, small edits, and dependent steps directly. Honor requests to work alone.

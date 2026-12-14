@@ -1,7 +1,7 @@
 {
   "name": "adaptive-multi-agent-routing",
-  "version": "0.1.0+codex.20260820103454",
-  "description": "Route long, parallelizable Codex tasks to suitable subagents while preserving main-model ownership and verification.",
+  "version": "0.2.0",
+  "description": "Split independent work on demand and verify the combined result.",
   "author": {
     "name": "XU-99",
     "url": "https://github.com/XU-99"
@@ -10,16 +10,15 @@
   "repository": "https://github.com/XU-99/self-agent-plugins",
   "license": "MIT",
   "keywords": [
-    "codex",
-    "multi-agent",
     "routing",
-    "subagents"
+    "parallel-work",
+    "verification"
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Adaptive Multi Agent Routing",
-    "shortDescription": "Route complex Codex tasks across suitable subagents.",
-    "longDescription": "Classify each task before execution, delegate only independent and verifiable work, announce exact subagent configuration, require a one-time non-guessed runtime identity report, and keep integration and final validation with the main model.",
+    "displayName": "On-demand Task Routing",
+    "shortDescription": "Split independent work only when it helps.",
+    "longDescription": "Use explicit requests or clear parallel benefits to decide when to split work. Keep dependent steps together, set ownership boundaries, and verify the combined result.",
     "developerName": "XU-99",
     "category": "Productivity",
     "capabilities": [
@@ -28,8 +27,8 @@
     ],
     "websiteURL": "https://github.com/XU-99/self-agent-plugins",
     "defaultPrompt": [
-      "Analyze this long request, decide whether subagents will provide a clear benefit, and route only independent work.",
-      "Use adaptive multi-agent routing for this task and keep final integration and validation with the main model."
+      "Check whether this task has independent workstreams worth running in parallel.",
+      "Split the independent checks, then verify and summarize the combined result."
     ]
   }
 }
