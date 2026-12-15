@@ -1,0 +1,6 @@
+{
+  "name": "engineering-workflow",
+  "version": "0.1.0",
+  "description": "Seven Chinese-language skills for engineering development, review, testing, troubleshooting, deployment, research, and handoff.",
+  "skills": "./skills/"
+}
