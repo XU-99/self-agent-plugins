@@ -1,0 +1,14 @@
+{
+  "name": "expert-team",
+  "version": "0.1.0",
+  "description": "由主负责人从七个工程领域中按需选派专家，协调接口、独立复核并统一验收。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "多领域专家协同团队",
+    "shortDescription": "按工程问题选择专家，统一决策和验收。",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "使用 $expert-team 只读分析这次故障，按需选派专家，给出证据和最小验证方案。"
+    ]
+  }
+}
